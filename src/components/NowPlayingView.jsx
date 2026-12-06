@@ -7,7 +7,6 @@ import { FaPlay, FaPause, FaForward, FaBackward } from "react-icons/fa";
 import { resolveCover, coverError } from "../lib/coverPlaceholder";
 import CrossfadeMenu from "./CrossfadeMenu";
 import SleepTimerMenu from "./SleepTimerMenu";
-import EqualizerPanel from "./EqualizerPanel";
 
 const fmt = (t) => {
   if (isNaN(t)) return "0:00";
@@ -36,7 +35,6 @@ export default function NowPlayingView({
   showLyrics,
   crossfade,
   sleepTimer,
-  equalizer,
   shuffle = false,
   repeat = "off",
   onToggleShuffle,
@@ -245,19 +243,6 @@ export default function NowPlayingView({
               onClear={sleepTimer?.onClear}
               disabled={false}
               hasTrack={!!song}
-            />
-          </div>
-          <div className="flex flex-col items-center gap-0 text-[10px] sm:text-[11px] font-medium text-white/70">
-            <EqualizerPanel
-              settings={equalizer?.settings}
-              wired={equalizer?.wired}
-              bands={equalizer?.bands}
-              sourceKind={equalizer?.sourceKind}
-              onSetGain={equalizer?.onSetGain}
-              onPreset={equalizer?.onPreset}
-              onToggleEffect={equalizer?.onToggleEffect}
-              onReset={equalizer?.onReset}
-              disabled={false}
             />
           </div>
         </div>

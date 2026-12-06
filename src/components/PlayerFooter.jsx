@@ -15,11 +15,9 @@ import { getSyncSession, endSyncSession } from "@/lib/syncSession";
 import { joinRoomId } from "@/lib/room";
 import SleepTimerMenu from "./SleepTimerMenu";
 import CrossfadeMenu from "./CrossfadeMenu";
-import EqualizerPanel from "./EqualizerPanel";
 import { useKeyboardShortcuts, KeyboardShortcutsHelp } from "@/hooks/useKeyboardShortcuts";
 import { useSleepTimer } from "@/hooks/useSleepTimer";
 import { useCrossfade } from "@/hooks/useCrossfade";
-import { useEqualizer } from "@/hooks/useEqualizer";
 
 
 
@@ -51,9 +49,6 @@ export default function PlayerFooter({
   const sourceRef = useRef(null);
   
   
-  
-  const eqStreamSongRef = useRef(null);
-  const eqStreamRequestedRef = useRef(false);
   
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -104,20 +99,6 @@ export default function PlayerFooter({
 
   const { updateNowPlaying } = useUpdateNowPlaying();
 
-  const {
-    settings: eqSettings,
-    wired: eqWired,
-    bands: eqBands,
-    wirePlayer: wireEq,
-    setGain: setEqGain,
-    applyPreset: applyEqPreset,
-    toggleEffect: toggleEqEffect,
-    resetAll: resetEq,
-    isActive: rawIsEqActive,
-  } = useEqualizer({ playerRef });
-
-  const isEqActive = process.env.NODE_ENV === "development" && rawIsEqActive;
-
   
   const seekTo = useCallback((t) => {
     const pos = Math.max(0, t || 0);
@@ -147,13 +128,7 @@ export default function PlayerFooter({
     }
 
     let cancelled = false;
-    const isTrackChange = eqStreamSongRef.current !== song.id;
-    if (isTrackChange) {
-      eqStreamSongRef.current = song.id;
-      eqStreamRequestedRef.current = isEqActive;
-    } else if (isEqActive) {
-      eqStreamRequestedRef.current = true;
-    }
+    const isTrackChange = false;
 
     const setNextSource = (next) => {
       const changed = sourceRef.current?.url !== next.url;
@@ -182,16 +157,9 @@ export default function PlayerFooter({
     
     
     const applySource = (youtubeId) => {
-      const useStream = eqStreamRequestedRef.current;
-      const streamPath = "/api/stream-local";
       const next = {
-        
-        
-        
-        kind: useStream ? "stream" : "youtube",
-        url: useStream
-          ? `${streamPath}?videoId=${youtubeId}&ext=.m4a`
-          : `https://www.youtube.com/watch?v=${youtubeId}`,
+        kind: "youtube",
+        url: `https://www.youtube.com/watch?v=${youtubeId}`,
       };
       setNextSource(next);
     };
@@ -244,7 +212,7 @@ export default function PlayerFooter({
     return () => {
       cancelled = true;
     };
-  }, [song?.id, isEqActive]);
+  }, [song?.id]);
 
 
 
@@ -259,13 +227,6 @@ export default function PlayerFooter({
       err?.message || err,
       data?.message || data?.type || ""
     );
-
-    if (cur.kind === "stream" && song?.youtubeId) {
-      const next = { kind: "youtube", url: `https://www.youtube.com/watch?v=${song.youtubeId}` };
-      sourceRef.current = next;
-      setSource(next);
-      return;
-    }
 
     if (cur.kind === "youtube" && song?.preview) {
       const next = { kind: "preview", url: song.preview };
@@ -362,9 +323,6 @@ export default function PlayerFooter({
   const handleReady = () => {
     playerReadyRef.current = true;
     setIsLoading(false);
-
-    
-    wireEq();
 
     
     if (pendingSeekRef.current != null) {
@@ -826,20 +784,6 @@ export default function PlayerFooter({
                 disabled={!song}
                 onOpen={() => setShowLyrics(false)}
               />
-              {process.env.NODE_ENV === "development" && (
-                <EqualizerPanel
-                  settings={eqSettings}
-                  wired={eqWired}
-                  bands={eqBands}
-                  sourceKind={source?.kind}
-                  onSetGain={setEqGain}
-                  onPreset={applyEqPreset}
-                  onToggleEffect={toggleEqEffect}
-                  onReset={resetEq}
-                  disabled={!song}
-                  onOpen={() => setShowLyrics(false)}
-                />
-              )}
               <button
                 onClick={handleQueueSong}
                 className={`transition-colors ${added ? 'text-green-500' : 'text-[#b3b3b3] hover:text-white'}`}
@@ -923,16 +867,6 @@ export default function PlayerFooter({
           onEndOfQueue: setEndOfQueue,
           onClear: clearSleepTimer,
         }}
-        equalizer={{
-          settings: eqSettings,
-          wired: eqWired,
-          bands: eqBands,
-          sourceKind: source?.kind,
-          onSetGain: setEqGain,
-          onPreset: applyEqPreset,
-          onToggleEffect: toggleEqEffect,
-          onReset: resetEq,
-        }}
       />
 
       <LyricsView
@@ -983,12 +917,10 @@ export default function PlayerFooter({
             onDuration={handleDuration}
             onEnded={onEnded || onNext}
             onError={handleSourceError}
-            type={source?.kind === "stream" ? "file" : undefined}
             config={{
               youtube: {
                 playerVars: { playsinline: 1, disablekb: 1, modestbranding: 1 },
               },
-              file: { forceAudio: true },
             }}
           />
         )}
