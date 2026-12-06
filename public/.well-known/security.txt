@@ -1,0 +1,4 @@
+Contact: https://github.com/scripter-kartik/tune-together
+Policy: https://github.com/scripter-kartik/tune-together/security/policy
+Preferred-Languages: en
+Canonical: https://tunetogether.vercel.app/.well-known/security.txt
