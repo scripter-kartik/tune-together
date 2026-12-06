@@ -6,7 +6,7 @@ A modern, real-time social music listening platform built with Next.js. Listen t
 
 ## 🌟 Live Demo
 
-**[tunetogether.vercel.app](https://tunetogether.vercel.app)**
+**[tunetogetherr.vercel.app](https://tunetogetherr.vercel.app)**
 
 ## ✨ Key Features
 
